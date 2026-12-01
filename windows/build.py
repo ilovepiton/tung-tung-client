@@ -106,7 +106,7 @@ def build(reuse_stage=None):
     for path in sorted(payload.rglob("*")):
         if path.is_file():
             manifest["files"].append({"path": path.relative_to(STAGE).as_posix(), "kind": "resourcepack" if path.parent.name == "resourcepacks" else "profile" if path.suffix == ".json" else "mod", "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
-    manifest["downloads"] = json.loads((ROOT / ".tools/anti-leak-1.28.0/optional-mods.json").read_text()) + json.loads((ROOT / "packaging/compatibility-mods.json").read_text())
+    manifest["downloads"] = json.loads((ROOT / ".tools/anti-leak-1.28.0/optional-mods.json").read_text())
     (STAGE / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     archive = ROOT / f"dist/Tung-Tung-Client-Windows-{VERSION}-Voice-Chat.zip"
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:

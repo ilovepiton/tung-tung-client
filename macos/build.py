@@ -54,7 +54,6 @@ def build(voice_chat=False, binaries=None, runtime_binaries=None, make_archive=T
                         ignore=shutil.ignore_patterns("tun-tun.png"))
     shutil.copytree(ROOT / ".tools/anti-leak-1.28.0/library", resources / "library")
     optional = json.loads((ROOT / ".tools/anti-leak-1.28.0/optional-mods.json").read_text())
-    optional += json.loads((ROOT / "packaging/compatibility-mods.json").read_text())
     (resources / "optional-mods.json").write_text(json.dumps(optional, indent=2) + "\n")
     payload = resources / "payload"
     (payload / "mods").mkdir(parents=True)
