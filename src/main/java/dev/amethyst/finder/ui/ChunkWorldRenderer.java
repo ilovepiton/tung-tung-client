@@ -117,6 +117,9 @@ public final class ChunkWorldRenderer {
             double opacity=(1-ChunkSelectionMath.fade(elapsed,180))*.5;
             mesh.chunk(ChunkSelectionMath.Bounds.chunk(fade.candidate.x,fade.candidate.z,minY,maxY),fade.category.color,opacity,1,false,true,0,0);
         }
+        if(config.lightFinderChunks&&ChunkFinderClient.LIGHTS!=null)for(var chunk:ChunkFinderClient.LIGHTS.chunks(client)){
+            if(chunkLoaded(client,chunk.x(),chunk.z()))mesh.chunk(ChunkSelectionMath.Bounds.chunk(chunk.x(),chunk.z(),minY,Math.min(maxY,config.lightFinderMaxY+1)),0xFFFFC45C,.65,1,false,false,0,.25);
+        }
         if(config.itemFinderChunks&&ChunkFinderClient.ITEMS!=null) {
             for(var chunk:ChunkFinderClient.ITEMS.chunks(client)) {
                 if(!chunkLoaded(client,chunk.x(),chunk.z()))continue;

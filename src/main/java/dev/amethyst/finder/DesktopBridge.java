@@ -25,6 +25,7 @@ public final class DesktopBridge {
     private final String token;
     private volatile String state = "{\"connected\":false}";
     private String message = "";
+    private String lastConnectionError = "";
     private long openClientSequence;
     private Object lastWorld, lastPlayer;
     private long worldSession;
@@ -70,6 +71,8 @@ public final class DesktopBridge {
         snapshot.put("worldSession", worldSession);
         snapshot.put("gameScreenOpen", client.gui.screen() != null);
         snapshot.put("gameScreenType", client.gui.screen() == null ? "" : client.gui.screen().getClass().getSimpleName());
+        if(client.gui.screen() instanceof net.minecraft.client.gui.screens.DisconnectedScreen failed)lastConnectionError=failed.getNarrationMessage().getString();
+        snapshot.put("lastConnectionError",lastConnectionError);
         snapshot.put("mouseGrabbed", client.mouseHandler.isMouseGrabbed());
         snapshot.put("server",client.getCurrentServer()==null?(connected?"Singleplayer":"No connection"):client.getCurrentServer().ip);
         snapshot.put("scanning",c.requiresScan()); snapshot.put("hotkeyAllowed",connected&&client.gui.screen()==null);
@@ -90,6 +93,7 @@ public final class DesktopBridge {
             if (e.id().equals("xray")) live=dev.amethyst.finder.modules.XrayModule.status();
             if (e.id().equals("night_vision")) live=dev.amethyst.finder.modules.NightVisionModule.status();
             if (e.id().equals("invis_mode")) live=dev.amethyst.finder.modules.InvisMode.status();
+            if (e.id().equals("light_finder")) live=ChunkFinderClient.LIGHTS.status(client);
             if (e.id().equals("item_finder")) live=ChunkFinderClient.ITEMS.status(client);
             if (e.id().equals("elytra_finder")) live=ChunkFinderClient.ELYTRA.status();
             if (e.id().equals("auto_vault")) live=ChunkFinderClient.VAULTS.status();
@@ -147,6 +151,8 @@ public final class DesktopBridge {
         snapshot.put("players",ChunkFinderClient.PLAYERS.rows(client));
         snapshot.put("playerWaypoint",ChunkFinderClient.PLAYERS.saved());
         snapshot.put("playerWaypointActive",ChunkFinderClient.PLAYERS.active(client)!=null);
+        snapshot.put("lightFinder",ChunkFinderClient.LIGHTS.state(client));
+        settings.put("lightFinderRange",c.lightFinderRange);settings.put("lightFinderLimit",c.lightFinderLimit);settings.put("lightFinderMaxY",c.lightFinderMaxY);settings.put("lightFinderMinLevel",c.lightFinderMinLevel);settings.put("lightFinderMode",c.lightFinderMode);settings.put("lightFinderTargets",c.lightFinderTargets);settings.put("lightFinderUnderground",c.lightFinderUnderground);settings.put("lightFinderHideNatural",c.lightFinderHideNatural);settings.put("lightFinderTracers",c.lightFinderTracers);settings.put("lightFinderChunks",c.lightFinderChunks);
         snapshot.put("resourceStatus",ChunkFinderClient.RESOURCES.status());
         snapshot.put("visualStatus",dev.amethyst.finder.ui.WorldOverlay.visualStatus());
         List<Map<String,Object>> findings=new ArrayList<>();
@@ -209,6 +215,15 @@ public final class DesktopBridge {
             // Validate controls before applying any setting in this request.
             int elytraRange=integerSetting(data,"elytraRange",c.elytraRange,32,512),elytraPlayerRange=integerSetting(data,"elytraPlayerRange",c.elytraPlayerRange,16,1024);
             boolean elytraWarn=booleanSetting(data,"elytraWarnPlayers",c.elytraWarnPlayers);
+            int nextLightRange=integerSetting(data,"lightFinderRange",c.lightFinderRange,16,256),nextLightLimit=integerSetting(data,"lightFinderLimit",c.lightFinderLimit,16,128),nextLightY=integerSetting(data,"lightFinderMaxY",c.lightFinderMaxY,-64,320),nextLightLevel=integerSetting(data,"lightFinderMinLevel",c.lightFinderMinLevel,1,15);
+            boolean nextLightUnderground=booleanSetting(data,"lightFinderUnderground",c.lightFinderUnderground),nextLightNatural=booleanSetting(data,"lightFinderHideNatural",c.lightFinderHideNatural),nextLightTracers=booleanSetting(data,"lightFinderTracers",c.lightFinderTracers),nextLightChunks=booleanSetting(data,"lightFinderChunks",c.lightFinderChunks);
+            String nextLightMode=c.lightFinderMode;
+            if(data.has("lightFinderMode")){var v=data.get("lightFinderMode");if(!v.isJsonPrimitive()||!v.getAsJsonPrimitive().isString()||!java.util.Set.of("light","sources").contains(v.getAsString()))throw new IllegalArgumentException("Choose Light signals or Sources");nextLightMode=v.getAsString();}
+            var nextLightTargets=dev.amethyst.finder.core.LightSourceType.sanitize(c.lightFinderTargets);
+            if(data.has("lightFinderTargets")){
+                if(!data.get("lightFinderTargets").isJsonObject())throw new IllegalArgumentException("Choose light source types");
+                for(var entry:data.getAsJsonObject("lightFinderTargets").entrySet()){var v=entry.getValue();if(!dev.amethyst.finder.core.LightSourceType.validId(entry.getKey())||!v.isJsonPrimitive()||!v.getAsJsonPrimitive().isBoolean())throw new IllegalArgumentException("Unknown light type or invalid switch");nextLightTargets.put(entry.getKey(),v.getAsBoolean());}
+            }
             int nextItemRange=integerSetting(data,"itemFinderRange",c.itemFinderRange,16,512),nextItemLimit=integerSetting(data,"itemFinderLimit",c.itemFinderLimit,16,192);
             int nextLootRange=integerSetting(data,"pvpLootProtectionRange",c.pvpLootProtectionRange,8,128);
             boolean nextLootProtection=booleanSetting(data,"pvpLootProtection",c.pvpLootProtection),nextItemChunks=booleanSetting(data,"itemFinderChunks",c.itemFinderChunks);
@@ -337,6 +352,7 @@ public final class DesktopBridge {
             c.streamerPieChart=nextStreamerPie;c.streamerWatermark=nextStreamerWatermark;c.moduleSounds=nextModuleSounds;
             c.resourceExposedOnly=nextExposed;c.asmrEnabled=nextAsmr;c.asmrProfile=nextAsmrProfile;c.asmrVolume=nextAsmrVolume;
             c.asmrKeyProfiles=nextKeyProfiles;inputSoundUpdate.apply(c);
+            c.lightFinderRange=nextLightRange;c.lightFinderLimit=nextLightLimit;c.lightFinderMaxY=nextLightY;c.lightFinderMinLevel=nextLightLevel;c.lightFinderMode=nextLightMode;c.lightFinderTargets=nextLightTargets;c.lightFinderUnderground=nextLightUnderground;c.lightFinderHideNatural=nextLightNatural;c.lightFinderTracers=nextLightTracers;c.lightFinderChunks=nextLightChunks;
             c.resourceRange=nextResourceRange;c.resourceLimit=nextResourceLimit;
             if(nextResourceTargets!=null)c.selectMinerals(nextResourceTargets);
             if(data.has("botMinDamage"))c.botMinDamage=data.get("botMinDamage").getAsDouble();

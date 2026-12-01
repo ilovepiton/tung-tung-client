@@ -36,6 +36,10 @@ public final class FinderConfig {
     public boolean itemFinderChunks=true;
     public boolean pvpLootProtection=true;
     public int pvpLootProtectionRange=32;
+    public int lightFinderRange=128,lightFinderLimit=64,lightFinderMaxY=64,lightFinderMinLevel=10;
+    public String lightFinderMode="light";
+    public boolean lightFinderUnderground=true,lightFinderHideNatural=true,lightFinderTracers=true,lightFinderChunks=true;
+    public Map<String,Boolean> lightFinderTargets=dev.amethyst.finder.core.LightSourceType.sanitize(null);
     public int resourceRange = 64, resourceLimit = 96;
     public Map<String,Boolean> resourceTargets = MineralType.defaults();
     public boolean espTracers = true;
@@ -179,6 +183,9 @@ public final class FinderConfig {
         botKeybindVersion=1;
     }
     public void sanitize() {
+        lightFinderRange=Math.clamp(lightFinderRange,16,256);lightFinderLimit=Math.clamp(lightFinderLimit,16,128);lightFinderMaxY=Math.clamp(lightFinderMaxY,-64,320);lightFinderMinLevel=Math.clamp(lightFinderMinLevel,1,15);
+        if(!"sources".equals(lightFinderMode))lightFinderMode="light";
+        lightFinderTargets=dev.amethyst.finder.core.LightSourceType.sanitize(lightFinderTargets);
         serverProtocol=dev.amethyst.finder.integration.ServerProtocols.sanitized(serverProtocol);
         autoSellItems=dev.amethyst.finder.modules.FarmItems.sanitize(autoSellItems);
         autoSellIntervalSeconds=Math.clamp(autoSellIntervalSeconds,3,120); autoLogoutRange=Math.clamp(autoLogoutRange,8,256);

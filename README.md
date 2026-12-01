@@ -1,3 +1,7 @@
+# Update 1.37.0 — Light Finder
+
+Light Finder is available in Findings and World Tools, with a dedicated gold-themed screen, 12 source groups, cave-light signals, depth/brightness/range filters, tracers, chunk outlines and a custom keybind. [Easy instructions](docs/LIGHT-FINDER.md). This release also includes the server-version API controls prepared in 1.36.7.
+
 # Update 1.36.7
 
 Server Version is now controlled inside Minecraft Home, including at the title/Multiplayer menu. Choose Auto Detect, 1.21.11, 26.2 or 26.3; Applied reports the actual ViaFabricPlus API value. Auto startup no longer relies on a translated configuration string. Changes are blocked while connected or joining. [Easy steps](docs/SERVER-VERSIONS.md).

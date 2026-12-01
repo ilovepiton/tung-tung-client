@@ -119,6 +119,7 @@ public final class ChunkScanner {
     }
     /** Successful received block changes invalidate the whole scan generation before the next scan slice. */
     public void onBlockChanged(LevelChunk chunk, BlockState before, BlockState after) {
+        if(ChunkFinderClient.LIGHTS!=null)ChunkFinderClient.LIGHTS.invalidate(chunk);
         if(ChunkFinderClient.RESOURCES!=null && (ResourceScanner.kind(before)!=ResourceScanner.kind(after)
                 ||ResourceScanner.mineral(before)!=ResourceScanner.mineral(after)))
             ChunkFinderClient.RESOURCES.invalidateChunk(chunk);

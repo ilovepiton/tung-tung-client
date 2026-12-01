@@ -37,6 +37,7 @@ public final class ChunkFinderClient implements ClientModInitializer {
     public static PlayerLocator PLAYERS;
     public static ElytraFinder ELYTRA;
     public static ItemFinder ITEMS;
+    public static LightFinder LIGHTS;
     public static ResourceScanner RESOURCES;
     public static VaultAssistant VAULTS;
     public static dev.amethyst.finder.modules.pvp.MaceBot MACE;
@@ -61,6 +62,7 @@ public final class ChunkFinderClient implements ClientModInitializer {
         PLAYERS = new PlayerLocator();
         ELYTRA = new ElytraFinder(CONFIG);
         ITEMS = new ItemFinder(CONFIG);
+        LIGHTS = new LightFinder(CONFIG);
         RESOURCES = new ResourceScanner(CONFIG);
         VAULTS = new VaultAssistant(CONFIG);
         MACE = new dev.amethyst.finder.modules.pvp.MaceBot(CONFIG);
@@ -82,11 +84,13 @@ public final class ChunkFinderClient implements ClientModInitializer {
             SCANNER.setScope(HistoryContext.resolve(net.minecraft.client.Minecraft.getInstance(),level,CONFIG));
             SCANNER.onLoad(level,chunk);
             RESOURCES.invalidateChunk(chunk);
+            LIGHTS.invalidate(chunk);
             CAVES.invalidate(chunk);
         });
         ClientChunkEvents.CHUNK_UNLOAD.register((level,chunk)->{
             SCANNER.onUnload(level,chunk);
             RESOURCES.invalidateChunk(chunk);
+            LIGHTS.invalidate(chunk);
             CAVES.invalidate(chunk);
         });
         ClientTickEvents.START_CLIENT_TICK.register(client -> {
@@ -126,6 +130,7 @@ public final class ChunkFinderClient implements ClientModInitializer {
             RESOURCES.tick(client);
             ELYTRA.tick(client);
             ITEMS.tick(client);
+            LIGHTS.tick(client);
             VAULTS.tick(client);
             AUTO_BUILDER.tick(client);
             if(BRIDGE!=null)BRIDGE.publish(client);
