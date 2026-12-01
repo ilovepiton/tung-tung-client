@@ -12,9 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 MAC = ROOT / "macos"
 OUT = ROOT / "build" / "macos"
 DIST = ROOT / "dist"
-APP = DIST / "Tung-Tung-Client-Mac-1.36.5" / "Tung Tung Client.app"
-VERSION = "1.36.5"
-PAYLOAD_VERSION = "1.36.5"
+APP = DIST / "Tung-Tung-Client-Mac-1.36.6" / "Tung Tung Client.app"
+VERSION = "1.36.6"
+PAYLOAD_VERSION = "1.36.6"
 VOICE_RUNTIME_VERSION = "1.12.0"
 VOICE_RUNTIME_BUILD = "1120"
 VOICE_FILE = "voicechat-fabric-2.6.27+26.3.jar"
@@ -75,6 +75,11 @@ def build(voice_chat=False, binaries=None, runtime_binaries=None, make_archive=T
         if hashlib.sha256(source.read_bytes()).hexdigest() != mod["sha256"]:
             raise RuntimeError("BetterMaceSwap dependency checksum mismatch: " + mod["file"])
         shutil.copy2(source, payload / "mods" / mod["file"])
+    for mod in json.loads((ROOT / "packaging/compatibility-mods.json").read_text()):
+        source = ROOT / ".tools/viafabricplus-5.1.3" / mod["file"]
+        if hashlib.sha512(source.read_bytes()).hexdigest() != mod["sha512"]:
+            raise RuntimeError("Compatibility mod checksum mismatch")
+        shutil.copy2(source, payload / "mods" / mod["file"])
     manifest = {"name": "Tung Tung Client", "version": PAYLOAD_VERSION,
                 "desktopVersion": VERSION, "minecraft": "26.3", "loader": "0.19.5",
                 "simpleVoiceChat": voice_chat, "files": []}
@@ -105,7 +110,7 @@ def build(voice_chat=False, binaries=None, runtime_binaries=None, make_archive=T
         "CFBundleName": "Tung Tung Client", "CFBundleDisplayName": "Tung Tung Client",
         "CFBundleIdentifier": "dev.tungtung.client", "CFBundleExecutable": "TungTungClient",
         "CFBundlePackageType": "APPL", "CFBundleShortVersionString": VERSION,
-        "CFBundleVersion": "1365", "LSMinimumSystemVersion": "13.0",
+        "CFBundleVersion": "1366", "LSMinimumSystemVersion": "13.0",
         "NSHighResolutionCapable": True, "NSPrincipalClass": "NSApplication",
         "NSMicrophoneUsageDescription": "Simple Voice Chat in Tung Tung Minecraft needs your microphone so other players can hear you.",
         "NSAppTransportSecurity": {"NSAllowsLocalNetworking": True},

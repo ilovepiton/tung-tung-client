@@ -8,8 +8,8 @@ import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.36.5"
-CORE = "1.36.5"
+VERSION = "1.36.6"
+CORE = "1.36.6"
 DEPS = ROOT / ".tools/windows-build"
 STAGE = ROOT / "dist" / f"Tung-Tung-Client-Windows-{VERSION}"
 
@@ -96,6 +96,11 @@ def build(reuse_stage=None):
         source = ROOT / ".tools/bettermaceswap" / mod["file"]
         if hashlib.sha256(source.read_bytes()).hexdigest() != mod["sha256"]:
             raise RuntimeError("BetterMaceSwap dependency checksum mismatch: " + mod["file"])
+        shutil.copy2(source, payload / "mods" / mod["file"])
+    for mod in json.loads((ROOT / "packaging/compatibility-mods.json").read_text()):
+        source = ROOT / ".tools/viafabricplus-5.1.3" / mod["file"]
+        if hashlib.sha512(source.read_bytes()).hexdigest() != mod["sha512"]:
+            raise RuntimeError("Compatibility mod checksum mismatch")
         shutil.copy2(source, payload / "mods" / mod["file"])
     manifest = {"name": "Tung Tung Client", "version": VERSION, "gameCoreVersion": CORE, "minecraft": "26.3", "simpleVoiceChat": True, "platform": "Windows x64", "files": []}
     for path in sorted(payload.rglob("*")):

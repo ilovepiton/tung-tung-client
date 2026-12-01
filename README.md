@@ -1,3 +1,7 @@
+# Update 1.36.6
+
+Update now shows a small red dot when a newer stable release is available (startup + every 15 minutes). Complete Mac/Windows bundles include the verified ViaFabricPlus adapter: choose Auto or 1.21.11 before joining older servers. [Easy server-version steps](docs/SERVER-VERSIONS.md). Minecraft itself remains 26.3; universal server compatibility is not guaranteed.
+
 ## Friends — 1.36.5
 
 Friends now suggests matching player names while typing and shows skin heads on the left of suggestions and saved friends. Mouse and arrow-key selection fill the input; Add saves the friend. Offline saved names load public skin faces asynchronously. [Quick guide](docs/FRIENDS.md).

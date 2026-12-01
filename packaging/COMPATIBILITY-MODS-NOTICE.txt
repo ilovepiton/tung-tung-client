@@ -1,11 +1,11 @@
-TUNG TUNG CLIENT — OPTIONAL COMPATIBILITY MODS
+TUNG TUNG CLIENT — COMPATIBILITY MODS
 
 ViaFabricPlus 5.1.3
 Copyright its contributors. Licensed under GPL-3.0-only.
 Source and license: https://github.com/ViaVersion/ViaFabricPlus/releases/tag/5.1.3
 
-The installer downloads the unmodified JAR from the official Modrinth CDN and
-verifies its published SHA-512 checksum. It provides per-server Minecraft
+The complete client includes the unmodified JAR from the official Modrinth CDN;
+its published SHA-512 checksum is verified when packaging. It provides per-server Minecraft
 protocol selection. Servers remain authoritative and may reject a connection.
 
 Auto Totem Pro 3.0.0 was reviewed as an MIT-licensed behavioral reference for

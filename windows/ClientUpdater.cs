@@ -22,6 +22,18 @@ namespace TungTung.Windows {
    var item=assets.OfType<JObject>().FirstOrDefault(a=>(string)a["name"]==name);var url=(string)item?["browser_download_url"];
    if(url!=Repo+"/releases/download/v"+version+"/"+name)throw new IOException("Unexpected update asset URL.");return new Uri(url);
   }
+  internal static async Task<JObject> Check(string current) {
+   ServicePointManager.SecurityProtocol|=SecurityProtocolType.Tls12;
+   using(var web=new WebClient()) {
+    web.Headers[HttpRequestHeader.UserAgent]="TungTungClient-Updater";
+    var json=await web.DownloadStringTaskAsync("https://api.github.com/repos/ilovepiton/tung-tung-client/releases/latest");
+    if(json.Length>1024*1024)throw new IOException("Release information too large.");
+    var release=JObject.Parse(json);var tag=(string)release["tag_name"];
+    if((bool?)release["draft"]==true||(bool?)release["prerelease"]==true||tag==null||!Regex.IsMatch(tag,@"^v[0-9]+\.[0-9]+\.[0-9]+$"))throw new IOException("Invalid release version.");
+    var version=tag.Substring(1);
+    return new JObject{["available"]=new Version(version)>new Version(current),["version"]=version};
+   }
+  }
   internal static async Task<ProcessStartInfo> Prepare(string current,string minecraft,string bundle,Action<string> progress) {
    if(String.Equals(Path.GetFileName(minecraft.TrimEnd('\\','/')),"tun-tun-26.3",StringComparison.OrdinalIgnoreCase))minecraft=Path.GetDirectoryName(minecraft.TrimEnd('\\','/'));
    ServicePointManager.SecurityProtocol|=SecurityProtocolType.Tls12;
@@ -35,7 +47,7 @@ namespace TungTung.Windows {
     foreach(var name in new[]{"Minecraft","MinecraftLauncher","javaw","java"})if(Process.GetProcessesByName(name).Length>0)throw new IOException("Close Minecraft and its Launcher, then click Update again.");
     var assets=release["assets"] as JArray;if(assets==null)throw new IOException("Release assets missing.");
     var nameZip="Tung-Tung-Client-Windows-"+version+"-Voice-Chat.zip";
-    var expected=Checksum(await web.DownloadStringTaskAsync(Asset(assets,version,"SHA256SUMS-"+version+".txt")),nameZip);
+    var expected=Checksum(await web.DownloadStringTaskAsync(Asset(assets,version,assets.OfType<JObject>().Any(a=>(string)a["name"]=="SHA256SUMS-"+version+".txt")?"SHA256SUMS-"+version+".txt":"SHA256SUMS.txt")),nameZip);
     var work=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"TungTungClient","Updates",version);Directory.CreateDirectory(work);
     var archive=Path.Combine(work,nameZip);
     if(!File.Exists(archive)||Hash(archive)!=expected) {

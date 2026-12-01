@@ -31,6 +31,17 @@ enum ClientUpdater {
         guard done.wait(timeout:.now()+370) == .success else {task.cancel();throw NativeBridgeError.unavailable("Update download timed out")}
         return try result!.get()
     }
+    /// Metadata-only: no downloads, installation or game process changes.
+    static func check(current: String) throws -> [String: Any] {
+        let bytes = try data(URL(string: "https://api.github.com/repos/ilovepiton/tung-tung-client/releases/latest")!, maximum: 1024*1024)
+        guard let release = try JSONSerialization.jsonObject(with: bytes) as? [String: Any],
+              release["draft"] as? Bool != true, release["prerelease"] as? Bool != true,
+              let tag = release["tag_name"] as? String, tag.hasPrefix("v"), validVersion(String(tag.dropFirst())) else {
+            throw NativeBridgeError.unavailable("Invalid GitHub release information")
+        }
+        let version = String(tag.dropFirst())
+        return ["available": version.compare(current, options: .numeric) == .orderedDescending, "version": version]
+    }
     private static func run(_ file: String,_ args:[String]) throws -> String {
         let task=Process(),pipe=Pipe();task.executableURL=URL(fileURLWithPath:file);task.arguments=args;task.standardOutput=pipe;task.standardError=pipe
         try task.run();let bytes=pipe.fileHandleForReading.readDataToEndOfFile();task.waitUntilExit()
@@ -48,7 +59,9 @@ enum ClientUpdater {
         guard version.compare(current,options:.numeric) == .orderedDescending else {progress("You're up to date · "+current);return nil}
         // Same process/file checks used by the real installer. Never terminate the game.
         try FabricInstaller.checkCanUpdate(minecraftDirectory:gameRoot)
-        let name="Tung-Tung-Client-Mac-\(version)-Voice-Chat.zip",sumName="SHA256SUMS-\(version).txt"
+        let name="Tung-Tung-Client-Mac-\(version)-Voice-Chat.zip"
+        let versionedSum="SHA256SUMS-\(version).txt"
+        let sumName=assets.contains(where:{$0["name"] as? String == versionedSum}) ? versionedSum : "SHA256SUMS.txt"
         func source(_ name:String) throws -> URL {
             guard let asset=assets.first(where:{$0["name"] as? String == name}),let url=asset["browser_download_url"] as? String else {throw NativeBridgeError.unavailable("The latest release does not contain a complete Mac update")}
             return try assetURL(url,version:version,name:name)
