@@ -106,6 +106,7 @@ public final class ChunkFinderClient implements ClientModInitializer {
                 client.gui.setScreen(new ChunkAnalysisScreen());
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            dev.amethyst.finder.integration.ServerProtocols.tick(client);
             while (TOGGLE.consumeClick()) if (client.player != null && client.gui.screen() == null) {
                 CONFIG.enabled = !CONFIG.enabled; CONFIG.save();
                 SCANNER.requestRescan();

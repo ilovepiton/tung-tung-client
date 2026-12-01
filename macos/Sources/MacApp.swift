@@ -32,7 +32,7 @@ final class MacApplication: NSObject, NSApplicationDelegate, NSWindowDelegate, W
     private var ready = false
     private var installing = false
     private var installProgress = 0
-    private var installStatus = "Close Minecraft and its Launcher, then install Fabric Core 1.36.6."
+    private var installStatus = "Close Minecraft and its Launcher, then install Fabric Core 1.36.7."
     private var lastError = ""
     private var bridgeError = ""
     private var pendingReplies: [(String, Any)] = []
@@ -195,7 +195,7 @@ final class MacApplication: NSObject, NSApplicationDelegate, NSWindowDelegate, W
     @objc func quit() { NSApp.terminate(nil) }
     @objc func about() {
         NSApp.orderFrontStandardAboutPanel(options: [.applicationName: "Tung Tung Client",
-            .applicationVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.36.6",
+            .applicationVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.36.7",
             .credits: NSAttributedString(string: "Native macOS client · Minecraft Java 26.3 / Fabric\nGame functions use the authenticated localhost bridge.")])
     }
     private func launcherURL() -> URL? {
@@ -378,13 +378,13 @@ final class MacApplication: NSObject, NSApplicationDelegate, NSWindowDelegate, W
          "simpleVoiceChat": simpleVoiceChat, "selectedEngine": defaults.string(forKey: "selectedEngine") ?? "tung",
          "anubisAvailable": FileManager.default.fileExists(atPath: directory.appendingPathComponent("anubis-1.21.11/mods/Anubis_Client_1.0.jar").path),
          "lastError": lastError.isEmpty ? bridgeError : lastError,
-         "version": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.36.6"]
+         "version": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.36.7"]
     }
     private func currentCoreStatus() -> String {
         guard !installing, bridge.latestState["transportConnected"] as? Bool == true else { return installStatus }
         guard let version = bridge.latestState["gameVersion"] as? String,
-              version.compare("1.36.6", options: .numeric) != .orderedAscending else {
-            return "Core update required. Close Minecraft and its Launcher, install Fabric Core 1.36.6, then restart Tung Tung Client 26.3."
+              version.compare("1.36.7", options: .numeric) != .orderedAscending else {
+            return "Core update required. Close Minecraft and its Launcher, install Fabric Core 1.36.7, then restart Tung Tung Client 26.3."
         }
         return "Game core \(version) is connected. Enable a module, then click Return to Minecraft."
     }
@@ -436,7 +436,7 @@ final class MacApplication: NSObject, NSApplicationDelegate, NSWindowDelegate, W
                   $0.doubleValue.rounded() == $0.doubleValue, $0.int64Value >= 0 else { return nil }
             return $0.intValue
         }
-        if ["module", "settings", "action"].contains(action), payload["action"] as? String != "resume", actionGeneration == nil {
+        if ["module", "settings", "action", "serverProtocol"].contains(action), payload["action"] as? String != "resume", actionGeneration == nil {
             reply(id, error: "The game connection has not been confirmed. Wait for the current state and try again."); return
         }
         switch action {
@@ -521,6 +521,8 @@ final class MacApplication: NSObject, NSApplicationDelegate, NSWindowDelegate, W
                     }
                 } catch {DispatchQueue.main.async{self.installing=false;self.installStatus=error.localizedDescription;self.reply(id,error:error.localizedDescription);self.publish()}}
             }
+        case "serverProtocol":
+            bridge.send(path: "/action", payload: ["action": "server_protocol", "version": payload["version"] as? String ?? ""], expectedGeneration: actionGeneration) { [weak self] result in self?.reply(id, result: result) }
         case "getPreferences": reply(id, data: preferences())
         case "getState": reply(id, data: presentedState())
         case "module", "settings": bridge.send(path: "/" + action, payload: payload, expectedGeneration: actionGeneration) { [weak self] result in self?.reply(id, result: result) }

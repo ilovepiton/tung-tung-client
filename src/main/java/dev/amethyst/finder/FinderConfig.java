@@ -21,6 +21,7 @@ public final class FinderConfig {
     public boolean hud = true, notifications = true;
     public int sensitivity = 65, radiusChunks = 12, budgetMs = 2;
     public String language = "en";
+    public String serverProtocol = "auto";
     public boolean betterMaceManaged = false;
     public Map<String, Boolean> modules = new HashMap<>();
     public Map<String,Integer> moduleKeybinds = new HashMap<>(Map.of("aim_cursor",com.mojang.blaze3d.platform.InputConstants.KEY_R,"combat_bot",com.mojang.blaze3d.platform.InputConstants.KEY_P));
@@ -178,6 +179,7 @@ public final class FinderConfig {
         botKeybindVersion=1;
     }
     public void sanitize() {
+        serverProtocol=dev.amethyst.finder.integration.ServerProtocols.sanitized(serverProtocol);
         autoSellItems=dev.amethyst.finder.modules.FarmItems.sanitize(autoSellItems);
         autoSellIntervalSeconds=Math.clamp(autoSellIntervalSeconds,3,120); autoLogoutRange=Math.clamp(autoLogoutRange,8,256);
         if(autoSellCommand==null||!autoSellCommand.matches("[a-zA-Z0-9_:-]{1,40}"))autoSellCommand="sell";

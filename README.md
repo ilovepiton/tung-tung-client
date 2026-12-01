@@ -1,3 +1,7 @@
+# Update 1.36.7
+
+Server Version is now controlled inside Minecraft Home, including at the title/Multiplayer menu. Choose Auto Detect, 1.21.11, 26.2 or 26.3; Applied reports the actual ViaFabricPlus API value. Auto startup no longer relies on a translated configuration string. Changes are blocked while connected or joining. [Easy steps](docs/SERVER-VERSIONS.md).
+
 # Update 1.36.6
 
 Update now shows a small red dot when a newer stable release is available (startup + every 15 minutes). Complete Mac/Windows bundles include the verified ViaFabricPlus adapter: choose Auto or 1.21.11 before joining older servers. [Easy server-version steps](docs/SERVER-VERSIONS.md). Minecraft itself remains 26.3; universal server compatibility is not guaranteed.

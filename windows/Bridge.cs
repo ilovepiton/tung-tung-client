@@ -109,7 +109,7 @@ namespace TungTung.Windows
                 JObject fresh = await Task.Run(() => Request(descriptor, "/state", null));
                 Descriptor(); if (expected != identity) throw new IOException("Minecraft restarted before the action.");
                 Adopt(fresh);
-                if (requested != generation || (bool?)latest["connected"] != true) throw new IOException("Minecraft connection changed. Apply the action again.");
+                if (requested != generation || ((bool?)latest["connected"] != true && !(action == "action" && (string)payload["action"] == "server_protocol"))) throw new IOException("Minecraft connection changed. Apply the action again.");
                 JObject body = (JObject)payload.DeepClone(); body.Remove("bridgeGeneration");
                 if (latest["worldSession"] != null) body["expectedWorldSession"] = latest["worldSession"].DeepClone();
                 JObject answer = await Task.Run(() => Request(descriptor, "/" + action, body));

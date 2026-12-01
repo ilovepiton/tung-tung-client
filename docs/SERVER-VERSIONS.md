@@ -1,11 +1,13 @@
 # Server versions and updates
 
-Tung Tung 1.36.6 includes verified ViaFabricPlus 5.1.3 for Minecraft 26.3.
+Tung Tung 1.36.7 includes verified ViaFabricPlus 5.1.3 for Minecraft 26.3.
 
-1. Launch Tung Tung Client 26.3.
-2. Open Multiplayer → ViaFabricPlus (top right).
-3. Choose Auto, or search for 1.21.11 and select it before joining.
-4. For one saved server: Edit → Set version → 1.21.11 → Done.
+1. Launch Tung Tung Client 26.3 and stay at the title or Multiplayer menu.
+2. Open Tung Tung Client → Minecraft Home → Server Version.
+3. Choose Auto Detect, 1.21.11, 26.2 or 26.3. Wait for Applied and the actual adapter version.
+4. Return to Minecraft and join. Disconnect before changing the version again.
+
+Auto is applied through the ViaFabricPlus public API when Minecraft starts, without relying on its translated saved display name. The chosen Tung Tung setting survives restarts. Saved servers can still have an explicit ViaFabricPlus override under Edit → Set version; Reset uses the global choice.
 
 This selects the server protocol; the installed game and Tung Tung core remain 26.3. It does not port the core to Minecraft 1.21.11. Server rules, authentication and gameplay checks still apply; successful connection to every server is not guaranteed.
 

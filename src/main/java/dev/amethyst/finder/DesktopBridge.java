@@ -65,11 +65,7 @@ public final class DesktopBridge {
         snapshot.put("autoTotem",ChunkFinderClient.MODULES.totemDiagnostics(client));
         snapshot.put("friends",Friends.state(c,ChunkFinderClient.PLAYERS.rows(client)));
         snapshot.put("gameVersion", FabricLoader.getInstance().getModContainer(ChunkFinderClient.ID).orElseThrow().getMetadata().getVersion().getFriendlyString());
-        snapshot.put("protocolCompatibility", Map.of(
-                "installed", FabricLoader.getInstance().isModLoaded("viafabricplus"),
-                "mode", "Per-server protocol selection",
-                "client", "Minecraft 26.3",
-                "note", "Version translation changes the login protocol; each server still decides whether the connection and gameplay actions are accepted."));
+        snapshot.put("protocolCompatibility", dev.amethyst.finder.integration.ServerProtocols.state());
         snapshot.put("gameProcessId", ProcessHandle.current().pid());
         snapshot.put("worldSession", worldSession);
         snapshot.put("gameScreenOpen", client.gui.screen() != null);
@@ -360,7 +356,8 @@ public final class DesktopBridge {
             c.sanitize();message="Settings saved";
         } else if("/action".equals(path)) {
             String action=data.get("action").getAsString();
-            if("better_mace_setting".equals(action)){dev.amethyst.finder.integration.BetterMaceModules.changeSetting(data.get("field").getAsString(),data.get("value"));message="BetterMaceSwap setting saved";}
+            if("server_protocol".equals(action)){dev.amethyst.finder.integration.ServerProtocols.select(client,data.get("version").getAsString());message="Server protocol applied";}
+            else if("better_mace_setting".equals(action)){dev.amethyst.finder.integration.BetterMaceModules.changeSetting(data.get("field").getAsString(),data.get("value"));message="BetterMaceSwap setting saved";}
             else if("better_mace_run".equals(action)){dev.amethyst.finder.integration.BetterMaceModules.run(client,data.get("module").getAsString(),data.has("op")?data.get("op").getAsString():"run");message="BetterMaceSwap action requested";}
             else if("auto_builder".equals(action)) {
                 try {ChunkFinderClient.AUTO_BUILDER.command(client,data);message="";}
