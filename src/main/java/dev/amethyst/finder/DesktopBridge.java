@@ -151,6 +151,7 @@ public final class DesktopBridge {
         snapshot.put("players",ChunkFinderClient.PLAYERS.rows(client));
         snapshot.put("playerWaypoint",ChunkFinderClient.PLAYERS.saved());
         snapshot.put("playerWaypointActive",ChunkFinderClient.PLAYERS.active(client)!=null);
+        snapshot.put("litematica",dev.amethyst.finder.integration.LitematicaIntegration.state());
         snapshot.put("lightFinder",ChunkFinderClient.LIGHTS.state(client));
         settings.put("lightFinderRange",c.lightFinderRange);settings.put("lightFinderLimit",c.lightFinderLimit);settings.put("lightFinderMaxY",c.lightFinderMaxY);settings.put("lightFinderMinLevel",c.lightFinderMinLevel);settings.put("lightFinderMode",c.lightFinderMode);settings.put("lightFinderTargets",c.lightFinderTargets);settings.put("lightFinderUnderground",c.lightFinderUnderground);settings.put("lightFinderHideNatural",c.lightFinderHideNatural);settings.put("lightFinderTracers",c.lightFinderTracers);settings.put("lightFinderChunks",c.lightFinderChunks);
         snapshot.put("resourceStatus",ChunkFinderClient.RESOURCES.status());
@@ -375,6 +376,7 @@ public final class DesktopBridge {
             if("server_protocol".equals(action)){dev.amethyst.finder.integration.ServerProtocols.select(client,data.get("version").getAsString());message="Server protocol applied";}
             else if("better_mace_setting".equals(action)){dev.amethyst.finder.integration.BetterMaceModules.changeSetting(data.get("field").getAsString(),data.get("value"));message="BetterMaceSwap setting saved";}
             else if("better_mace_run".equals(action)){dev.amethyst.finder.integration.BetterMaceModules.run(client,data.get("module").getAsString(),data.has("op")?data.get("op").getAsString():"run");message="BetterMaceSwap action requested";}
+            else if("litematica".equals(action)){dev.amethyst.finder.integration.LitematicaIntegration.command(client,data.get("op").getAsString(),data.has("field")?data.get("field").getAsString():"",data.has("enabled")?booleanSetting(data,"enabled",false):null,data.has("value")?data.get("value").getAsDouble():null);message="Litematica updated";}
             else if("auto_builder".equals(action)) {
                 try {ChunkFinderClient.AUTO_BUILDER.command(client,data);message="";}
                 catch(Exception ex){throw new IllegalArgumentException(ex.getMessage());}

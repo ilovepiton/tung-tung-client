@@ -1,0 +1,20 @@
+Litematica and MaLiLib are independent, unmodified third-party Fabric mods.
+Authors: masa; contributor/maintainer Sakura-Ryoko.
+License: LGPL-3.0-only. Tung Tung does not claim authorship or affiliation.
+
+Litematica 0.29.1 for Minecraft 26.3:
+https://modrinth.com/mod/litematica/version/ZqV316KY
+Corresponding source: https://github.com/sakura-ryoko/litematica/tree/b1a2682540e75bc4092083bf339628f2191b01f2
+
+MaLiLib 0.30.2 for Minecraft 26.3:
+https://modrinth.com/mod/malilib/version/JX9bESec
+Corresponding source: https://github.com/sakura-ryoko/malilib/tree/04a5de1266b81d5fe825269ceda676b4c28acb89
+
+Both JARs remain separate, replaceable files in the profile's mods directory.
+Their original license and copyright notices are retained inside the JARs.
+The Litematica menu icon is the original icon from its JAR.
+Pinned official download URLs and checksums: packaging/litematica-mods.json.
+The integration calls the public configuration and GUI APIs; it does not copy
+or change the original mod's implementation.
+
+Corresponding source snapshots are included in third-party-source/.

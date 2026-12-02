@@ -1,3 +1,7 @@
+# Update 1.38.0 — Litematica and visible World Tools shortcuts
+
+World Tools now opens with Light Finder first and permanent **Light Finder** / **Litematica** buttons. Complete Mac and Windows downloads include original Litematica 0.29.1 and MaLiLib 0.30.2 for Fabric 26.3. Open its real Load Schematic, Placements and main menu from Tung Tung; rendering switches and ghost opacity save directly in Litematica. [Easy steps](docs/LITEMATICA.md).
+
 # Update 1.37.0 — Light Finder
 
 Light Finder is available in Findings and World Tools, with a dedicated gold-themed screen, 12 source groups, cave-light signals, depth/brightness/range filters, tracers, chunk outlines and a custom keybind. [Easy instructions](docs/LIGHT-FINDER.md). This release also includes the server-version API controls prepared in 1.36.7.
@@ -20,7 +24,7 @@ Original BetterMaceSwap 5.0.0 for Minecraft 26.3 is bundled in Mac and Windows d
 
 # Tung Tung Client
 
-Current desktop: **1.35.4** · Minecraft core: **1.35.4** · Minecraft Java **26.3**.
+Current desktop: **1.38.0** · Minecraft core: **1.38.0** · Minecraft Java **26.3**.
 
 1.30.3 adds 20 original keyboard illustrations, 43 distinct Minecraft PNG item icons, large module
 description dialogs and Find Player skin faces. Chess.com, Roblox and Stream

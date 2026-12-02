@@ -66,7 +66,7 @@ foreach ($file in @($manifest.files | Where-Object {$_.kind -eq 'resourcepack'})
 if (!$FullPayload) {
     $extrasResult = Install-TunTun -MinecraftPath $minecraft -BundlePath $bundle -InstallExtras
     if ($script:networkCalls -eq 0 -or @($extrasResult.Warnings).Count -eq 0) { throw 'Optional network failures were not reported' }
-    if (!(Test-Path (Join-Path $mods 'tung-tung-bridge-1.30.3.jar'))) { throw 'Failed optional downloads removed the core' }
+    if (!(Test-Path (Join-Path $mods ('tung-tung-bridge-' + $manifest.gameCoreVersion + '.jar')))) { throw 'Failed optional downloads removed the core' }
 }
 $before = [IO.File]::ReadAllText($profiles)
 $voice = @($manifest.files | Where-Object {$_.path -like '*voicechat*'})[0]
@@ -80,5 +80,5 @@ try { Install-TunTun -MinecraftPath $minecraft -BundlePath $bundle | Out-Null } 
 }
 if (!$rejected) { throw 'Rehashed altered voice mod accepted' }
 if ([IO.File]::ReadAllText($profiles) -cne $before) { throw 'Rejected install mutated profiles' }
-Write-Output ('PASS: offline core with real optional-download metadata; bundled packs=' + @($manifest.files | Where-Object {$_.kind -eq 'resourcepack'}).Count + '; profile, five mods, voice upgrade, preserved data and official pin; FullPayload=' + $FullPayload)
+Write-Output ('PASS: offline core with real optional-download metadata; bundled packs=' + @($manifest.files | Where-Object {$_.kind -eq 'resourcepack'}).Count + '; profile, pinned mods, voice upgrade, preserved data and official pin; FullPayload=' + $FullPayload)
 Remove-Item -LiteralPath $fixture -Recurse -Force

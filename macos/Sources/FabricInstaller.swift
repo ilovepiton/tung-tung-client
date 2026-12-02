@@ -18,7 +18,7 @@ enum FabricInstaller {
     static let defaultMinecraftDirectory = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/minecraft", isDirectory: true)
     static let officialLauncherDownloadURL = URL(string: "https://www.minecraft.net/en-us/download")!
     private static let fm = FileManager.default
-    private static let baseMods = Set(["ViaFabricPlus-5.1.3.jar", "tung-tung-bridge-1.37.0.jar", "fabric-api-0.162.0+26.3.jar", "client_maps-1.3.4.jar", "map-in-slot-3.5.0.jar", "BetterMaceSwap-5.0.0-mc26.3.jar", "cloth-config-fabric-26.3.159.jar", "modmenu-21.0.1.jar"])
+    private static let baseMods = Set(["litematica-fabric-26.3-0.29.1.jar", "malilib-fabric-26.3-0.30.2.jar", "ViaFabricPlus-5.1.3.jar", "tung-tung-bridge-1.38.0.jar", "fabric-api-0.162.0+26.3.jar", "client_maps-1.3.4.jar", "map-in-slot-3.5.0.jar", "BetterMaceSwap-5.0.0-mc26.3.jar", "cloth-config-fabric-26.3.159.jar", "modmenu-21.0.1.jar"])
     private static let voiceChatMod = "voicechat-fabric-2.6.27+26.3.jar"
     private static let voiceChatSHA512 = "f2de66761c0f249bb0f9a4b348f98b97ab4e89d3ed3fd37638420364b7431b757933aa08c0cc3e7ba3dd85a602d6c2de313c2309fc587e93cabf31fc5f6df27e"
 
@@ -283,14 +283,14 @@ enum FabricInstaller {
         name.hasSuffix(".jar") && ["tung-tung-bridge-", "tun-tun-bridge-", "amethyst-chunk-finder-", "fabric-api-", "client_maps-", "map-in-slot-"].contains(where: name.hasPrefix)
     }
     private static func isOldVoiceChatMod(_ name: String) -> Bool { name.hasPrefix("voicechat-fabric-") && name.hasSuffix(".jar") }
-    private static func isOldCompatibilityMod(_ name: String) -> Bool { name.hasPrefix("ViaFabricPlus-") && name.hasSuffix(".jar") }
+    private static func isOldCompatibilityMod(_ name: String) -> Bool { (name.hasPrefix("ViaFabricPlus-") || name.hasPrefix("litematica-fabric-") || name.hasPrefix("malilib-fabric-")) && name.hasSuffix(".jar") }
     private static func loadPayload(resources: URL) throws -> Payload {
         try safePath(resources)
         let base = resources.appendingPathComponent("payload", isDirectory: true)
         let manifest = try fileData(base.appendingPathComponent("manifest.json"), maximum: 1024 * 1024)
         guard let document = try JSONSerialization.jsonObject(with: manifest) as? [String: Any],
               document["minecraft"] as? String == "26.3", document["loader"] as? String == "0.19.5",
-              ["1.37.0", "1.35.2"].contains(document["version"] as? String ?? ""), let files = document["files"] as? [[String: Any]] else {
+              ["1.38.0", "1.35.2"].contains(document["version"] as? String ?? ""), let files = document["files"] as? [[String: Any]] else {
             throw problem("The bundled Minecraft/Fabric manifest is invalid. Download a fresh complete Mac ZIP.")
         }
         var withVoiceChat = false
@@ -315,6 +315,8 @@ enum FabricInstaller {
             guard actual == digest.lowercased() else { throw problem("A bundled payload checksum does not match. Download a fresh complete Mac ZIP.") }
             if path == "mods/BetterMaceSwap-5.0.0-mc26.3.jar" && actual != "1c271a72f33b53b5509dc95385457b752e3bf04580c9a427f14eb74edcc131f5" { throw problem("BetterMaceSwap dependency differs from the pinned original.") }
             if path == "mods/cloth-config-fabric-26.3.159.jar" && actual != "1716b9964f90d2b885f9bd3887f8824b71b55c32a4123a5853486e722f7c2e4b" { throw problem("BetterMaceSwap dependency differs from the pinned original.") }
+            if path == "mods/litematica-fabric-26.3-0.29.1.jar" && actual != "0138223fb9b8f971f5c3dc4a79021b33b73e0f145ed6f4c76df3732583e676da" { throw problem("Litematica dependency differs from the pinned original.") }
+            if path == "mods/malilib-fabric-26.3-0.30.2.jar" && actual != "abd59f642abd891586bfec2cd1937771ded925081ebe3870d152ca96356b5119" { throw problem("Litematica dependency differs from the pinned original.") }
             if path == "mods/modmenu-21.0.1.jar" && actual != "d7be5d007b1d908ee3c3109e337b208d94e6ef7dd6bd143397237a0e03579005" { throw problem("BetterMaceSwap dependency differs from the pinned original.") }
             if path == "mods/\(voiceChatMod)" {
                 let pinned = SHA512.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
@@ -446,7 +448,7 @@ enum FabricInstaller {
         try check(try Data(contentsOf: first.appendingPathComponent("saves/KeepWorld/level.dat")) == Data("world-unchanged".utf8), "world untouched")
         try check(try Data(contentsOf: mods.appendingPathComponent("unrelated-mod.jar")) == Data("other-mod".utf8), "unrelated mod untouched")
         try check(!fm.fileExists(atPath: mods.appendingPathComponent("tung-tung-bridge-1.7.0.jar").path), "old bridge backed up and removed")
-        try check(try Data(contentsOf: mods.appendingPathComponent("tung-tung-bridge-1.37.0.jar")) == sourcePayload.mods["tung-tung-bridge-1.37.0.jar"], "real bridge installed exactly")
+        try check(try Data(contentsOf: mods.appendingPathComponent("tung-tung-bridge-1.38.0.jar")) == sourcePayload.mods["tung-tung-bridge-1.38.0.jar"], "real bridge installed exactly")
         try check(try Data(contentsOf: mods.appendingPathComponent("voicechat-neoforge-existing.jar")) == Data("other-loader-voice".utf8), "other loader voice mod preserved")
         if let voice = sourcePayload.mods[voiceChatMod] {
             try check(try Data(contentsOf: mods.appendingPathComponent(voiceChatMod)) == voice, "real pinned voice chat installed exactly")
@@ -475,7 +477,7 @@ enum FabricInstaller {
         do { _ = try testInstall(rollback, fail: sourcePayload.mods[voiceChatMod] == nil ? 5 : 6); throw problem("Injected failure did not fire") } catch {}
         try check(try Data(contentsOf: rollback.appendingPathComponent("launcher_profiles.json")) == before, "failed install preserves Launcher bytes")
         try check(try Data(contentsOf: rm.appendingPathComponent("tung-tung-bridge-1.6.0.jar")) == Data("rollback-old-bridge".utf8), "rollback restores removed old bridge")
-        try check(!fm.fileExists(atPath: rm.appendingPathComponent("tung-tung-bridge-1.37.0.jar").path), "rollback removes newly written bridge")
+        try check(!fm.fileExists(atPath: rm.appendingPathComponent("tung-tung-bridge-1.38.0.jar").path), "rollback removes newly written bridge")
         try check(try Data(contentsOf: rm.appendingPathComponent(oldVoiceName)) == oldVoice, "rollback preserves or restores original voice chat")
         try check(!fm.fileExists(atPath: rm.appendingPathComponent(voiceChatMod).path), "rollback leaves no new voice chat")
         let corrupt = try fixture("corrupt")
@@ -498,7 +500,7 @@ enum FabricInstaller {
         let tamperedResources = root.appendingPathComponent("tampered-resources")
         try fm.createDirectory(at: tamperedResources, withIntermediateDirectories: true)
         try fm.copyItem(at: resources.appendingPathComponent("payload"), to: tamperedResources.appendingPathComponent("payload"))
-        try Data("tampered".utf8).write(to: tamperedResources.appendingPathComponent("payload/mods/tung-tung-bridge-1.37.0.jar"))
+        try Data("tampered".utf8).write(to: tamperedResources.appendingPathComponent("payload/mods/tung-tung-bridge-1.38.0.jar"))
         rejected = false; do { _ = try perform(minecraftDirectory: try fixture("hash"), resources: tamperedResources, processCheck: {}, failAfter: nil) } catch { rejected = true }
         try check(rejected, "payload checksum mismatch rejected before writing")
         let staleVersion = try payloadFixture("stale-core-version") { document, _ in document["version"] = "1.28.0" }
@@ -506,7 +508,7 @@ enum FabricInstaller {
         try check(rejected, "stale core manifest rejected before writing")
         let staleCore = try payloadFixture("stale-core-filename") { document, _ in
             var files = document["files"] as! [[String: Any]]
-            for index in files.indices where files[index]["path"] as? String == "mods/tung-tung-bridge-1.37.0.jar" {
+            for index in files.indices where files[index]["path"] as? String == "mods/tung-tung-bridge-1.38.0.jar" {
                 files[index]["path"] = "mods/tung-tung-bridge-1.28.0.jar"
             }
             document["files"] = files

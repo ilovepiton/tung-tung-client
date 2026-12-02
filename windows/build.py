@@ -8,8 +8,8 @@ import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.37.0"
-CORE = "1.37.0"
+VERSION = "1.38.0"
+CORE = "1.38.0"
 DEPS = ROOT / ".tools/windows-build"
 STAGE = ROOT / "dist" / f"Tung-Tung-Client-Windows-{VERSION}"
 
@@ -102,6 +102,13 @@ def build(reuse_stage=None):
         if hashlib.sha512(source.read_bytes()).hexdigest() != mod["sha512"]:
             raise RuntimeError("Compatibility mod checksum mismatch")
         shutil.copy2(source, payload / "mods" / mod["file"])
+    for mod in json.loads((ROOT / "packaging/litematica-mods.json").read_text()):
+        source = ROOT / ".tools/litematica" / mod["file"]
+        if hashlib.sha512(source.read_bytes()).hexdigest() != mod["sha512"]:
+            raise RuntimeError("Litematica dependency checksum mismatch: " + mod["file"])
+        shutil.copy2(source, payload / "mods" / mod["file"])
+    shutil.copytree(ROOT / ".tools/litematica-source", STAGE / "third-party-source", dirs_exist_ok=True)
+    shutil.copy2(ROOT / "packaging/LITEMATICA-NOTICE.txt", STAGE / "licenses/LITEMATICA-NOTICE.txt")
     manifest = {"name": "Tung Tung Client", "version": VERSION, "gameCoreVersion": CORE, "minecraft": "26.3", "simpleVoiceChat": True, "platform": "Windows x64", "files": []}
     for path in sorted(payload.rglob("*")):
         if path.is_file():

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "litematica",
+    "file": "litematica-fabric-26.3-0.29.1.jar",
+    "url": "https://cdn.modrinth.com/data/bEpr0Arc/versions/ZqV316KY/litematica-fabric-26.3-0.29.1.jar",
+    "sha512": "45a8d468463afb97b3fc72efa168024ad69e670e77f5455ecf588583434a1787b32795edf5236579c32c828b02873efb39a4808caa08bbbaf1d8b6b090b160c3",
+    "sha256": "0138223fb9b8f971f5c3dc4a79021b33b73e0f145ed6f4c76df3732583e676da",
+    "source": "https://modrinth.com/mod/litematica/version/ZqV316KY",
+    "license": "LGPL-3.0-only",
+    "sourceCommit": "b1a2682540e75bc4092083bf339628f2191b01f2",
+    "sourceArchive": "https://codeload.github.com/sakura-ryoko/litematica/zip/b1a2682540e75bc4092083bf339628f2191b01f2",
+    "sourceSha256": "1f112d4ffff7e5d2831ae7b4c83da9be941625470497971c512206eaad4d247c"
+  },
+  {
+    "id": "malilib",
+    "file": "malilib-fabric-26.3-0.30.2.jar",
+    "url": "https://cdn.modrinth.com/data/GcWjdA9I/versions/JX9bESec/malilib-fabric-26.3-0.30.2.jar",
+    "sha512": "8f17a5d70cb2f461aeb540f4a99de01c3351f8d3678d902d3d00cfe5d10c039fdc111c1079fe23aacb7936b793ad1cd045a8dc3a9e7926865820c254d92345b8",
+    "sha256": "abd59f642abd891586bfec2cd1937771ded925081ebe3870d152ca96356b5119",
+    "source": "https://modrinth.com/mod/malilib/version/JX9bESec",
+    "license": "LGPL-3.0-only",
+    "sourceCommit": "04a5de1266b81d5fe825269ceda676b4c28acb89",
+    "sourceArchive": "https://codeload.github.com/sakura-ryoko/malilib/zip/04a5de1266b81d5fe825269ceda676b4c28acb89",
+    "sourceSha256": "8f05764493690309d095bf5315c0a3e9c1eb61ff951a09e86a5e8463ca058929"
+  }
+]
