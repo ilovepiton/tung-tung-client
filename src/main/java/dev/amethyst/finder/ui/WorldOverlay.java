@@ -148,13 +148,8 @@ public final class WorldOverlay {
                 }
             }
         }
-        if(ChunkFinderClient.LIGHTS!=null){int lightLabels=0;
-            for(var mark:ChunkFinderClient.LIGHTS.marks(client)){
-                BlockPos at=mark.pos();int gold=0xFFFFC45C;
-                if(!mark.hint()&&mesh.remaining()>0)mesh.add(blockCapture(client,at,partial),gold);
-                trace(tracers,p,at.getX()+.5,at.getY()+.5,at.getZ()+.5,gold,c.lightFinderTracers);
-                if(lightLabels<20){Point point=p.point(at.getX()+.5,at.getY()+1.1,at.getZ()+.5);if(point!=null){int distance=(int)Math.sqrt(at.distToCenterSqr(client.player.position()));labels.add(new Label(mark.label()+" · "+mark.brightness()+"/15 · Y "+at.getY()+" · "+distance+"m",point,gold,true));lightLabels++;}}
-            }
+        if(c.lightFinderTracers&&ChunkFinderClient.LIGHTS!=null)for(var cave:ChunkFinderClient.LIGHTS.cavities(client).stream().limit(8).toList()){
+            trace(tracers,p,(cave.minX()+cave.maxX())*.5,(cave.minY()+cave.maxY())*.5,(cave.minZ()+cave.maxZ())*.5,0xFFFFC45C,true);
         }
         int resourceLabels=0;
         for(var mark:ChunkFinderClient.RESOURCES.marks(client)) {

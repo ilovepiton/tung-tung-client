@@ -36,9 +36,11 @@ public final class FinderConfig {
     public boolean itemFinderChunks=true;
     public boolean pvpLootProtection=true;
     public int pvpLootProtectionRange=32;
-    public int lightFinderRange=128,lightFinderLimit=64,lightFinderMaxY=64,lightFinderMinLevel=10;
-    public String lightFinderMode="light";
-    public boolean lightFinderUnderground=true,lightFinderHideNatural=true,lightFinderTracers=true,lightFinderChunks=true;
+    public int lightFinderRange=128,lightFinderLimit=64,lightFinderMaxY=320,lightFinderMinLevel=10;
+    public String lightFinderMode="caves";
+    public int caveHighlightMinY=-64,caveHighlightOpacity=12;
+    public boolean caveHighlightFluids=true,caveHighlightOutlines=false;
+    public boolean lightFinderUnderground=true,lightFinderHideNatural=true,lightFinderTracers=false,lightFinderChunks=false;
     public Map<String,Boolean> lightFinderTargets=dev.amethyst.finder.core.LightSourceType.sanitize(null);
     public int resourceRange = 64, resourceLimit = 96;
     public Map<String,Boolean> resourceTargets = MineralType.defaults();
@@ -184,7 +186,9 @@ public final class FinderConfig {
     }
     public void sanitize() {
         lightFinderRange=Math.clamp(lightFinderRange,16,256);lightFinderLimit=Math.clamp(lightFinderLimit,16,128);lightFinderMaxY=Math.clamp(lightFinderMaxY,-64,320);lightFinderMinLevel=Math.clamp(lightFinderMinLevel,1,15);
-        if(!"sources".equals(lightFinderMode))lightFinderMode="light";
+        if(!"caves".equals(lightFinderMode)){lightFinderMode="caves";lightFinderMaxY=320;lightFinderTracers=false;lightFinderChunks=false;}
+        caveHighlightMinY=Math.clamp(caveHighlightMinY,-64,320);caveHighlightOpacity=Math.clamp(caveHighlightOpacity,3,40);
+        if(caveHighlightMinY>lightFinderMaxY)caveHighlightMinY=lightFinderMaxY;
         lightFinderTargets=dev.amethyst.finder.core.LightSourceType.sanitize(lightFinderTargets);
         serverProtocol=dev.amethyst.finder.integration.ServerProtocols.sanitized(serverProtocol);
         autoSellItems=dev.amethyst.finder.modules.FarmItems.sanitize(autoSellItems);

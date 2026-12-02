@@ -1,3 +1,7 @@
+# Update 1.39.0 — Cave Highlighter
+
+Replaces Light Finder’s lamp/torch detection with actual underground cave and tunnel highlights, including dark and flooded caves. Open **World Tools → CAVES** or its first **Cave Highlighter** card. Includes range/depth/opacity controls, optional outlines/tracers and the existing custom keybind. [Easy instructions](docs/LIGHT-FINDER.md).
+
 # Update 1.38.0 — Litematica and visible World Tools shortcuts
 
 World Tools now opens with Light Finder first and permanent **Light Finder** / **Litematica** buttons. Complete Mac and Windows downloads include original Litematica 0.29.1 and MaLiLib 0.30.2 for Fabric 26.3. Open its real Load Schematic, Placements and main menu from Tung Tung; rendering switches and ghost opacity save directly in Litematica. [Easy steps](docs/LITEMATICA.md).
@@ -24,7 +28,7 @@ Original BetterMaceSwap 5.0.0 for Minecraft 26.3 is bundled in Mac and Windows d
 
 # Tung Tung Client
 
-Current desktop: **1.38.0** · Minecraft core: **1.38.0** · Minecraft Java **26.3**.
+Current desktop: **1.39.0** · Minecraft core: **1.39.0** · Minecraft Java **26.3**.
 
 1.30.3 adds 20 original keyboard illustrations, 43 distinct Minecraft PNG item icons, large module
 description dialogs and Find Player skin faces. Chess.com, Roblox and Stream

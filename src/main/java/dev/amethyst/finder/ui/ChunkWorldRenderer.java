@@ -117,8 +117,8 @@ public final class ChunkWorldRenderer {
             double opacity=(1-ChunkSelectionMath.fade(elapsed,180))*.5;
             mesh.chunk(ChunkSelectionMath.Bounds.chunk(fade.candidate.x,fade.candidate.z,minY,maxY),fade.category.color,opacity,1,false,true,0,0);
         }
-        if(config.lightFinderChunks&&ChunkFinderClient.LIGHTS!=null)for(var chunk:ChunkFinderClient.LIGHTS.chunks(client)){
-            if(chunkLoaded(client,chunk.x(),chunk.z()))mesh.chunk(ChunkSelectionMath.Bounds.chunk(chunk.x(),chunk.z(),minY,Math.min(maxY,config.lightFinderMaxY+1)),0xFFFFC45C,.65,1,false,false,0,.25);
+        if(ChunkFinderClient.LIGHTS!=null)for(var cave:ChunkFinderClient.LIGHTS.cavities(client)){
+            mesh.cave(new ChunkSelectionMath.Bounds(cave.minX(),cave.minY(),cave.minZ(),cave.maxX(),cave.maxY(),cave.maxZ()),config.caveHighlightOpacity,config.caveHighlightOutlines);
         }
         if(config.itemFinderChunks&&ChunkFinderClient.ITEMS!=null) {
             for(var chunk:ChunkFinderClient.ITEMS.chunks(client)) {
@@ -216,6 +216,16 @@ public final class ChunkWorldRenderer {
         final Matrix4f matrix;final Vec3 eye;final int width,height;
         final List<Quad> fill=new ArrayList<>(),glow=new ArrayList<>(),edges=new ArrayList<>();int quads;
         Mesh(Matrix4f matrix,Vec3 eye,int width,int height){this.matrix=matrix;this.eye=eye;this.width=width;this.height=height;}
+        void cave(ChunkSelectionMath.Bounds b,int opacity,boolean outline){
+            if(quads>=MAX_QUADS)return;Vector4f[] corners=new Vector4f[8];
+            for(int i=0;i<8;i++)corners[i]=matrix.transform(new Vector4f((float)(((i&1)==0?b.minX():b.maxX())-eye.x),(float)(((i&2)==0?b.minY():b.maxY())-eye.y),(float)(((i&4)==0?b.minZ():b.maxZ())-eye.z),1));
+            for(int[] face:FACES){List<HighlightProjection.Vertex> vertices=new ArrayList<>(4);for(int index:face){var v=corners[index];vertices.add(new HighlightProjection.Vertex(v.x,v.y,v.z,v.w,0,0));}var clipped=HighlightProjection.clip(vertices);if(clipped.size()<3)continue;
+                int color=alpha(0xFFFFC45C,Math.clamp(opacity*255/100,1,102));
+                if(clipped.size()==4)add(fill,new Quad(screen(clipped.get(0)),screen(clipped.get(1)),screen(clipped.get(2)),screen(clipped.get(3)),color));
+                else for(int n=1;n<clipped.size()-1;n++)add(fill,new Quad(screen(clipped.get(0)),screen(clipped.get(n)),screen(clipped.get(n+1)),screen(clipped.get(n+1)),color));
+            }
+            if(outline)for(int[] edge:EDGES){var a=corners[edge[0]];var c=corners[edge[1]];var clipped=ChunkSelectionMath.clipSegment(new ChunkSelectionMath.ClipPoint(a.x,a.y,a.w),new ChunkSelectionMath.ClipPoint(c.x,c.y,c.w));if(clipped.isPresent())line(edges,screen(clipped.get().a()),screen(clipped.get().b()),.7,alpha(0xFFFFD990,90));}
+        }
         void chunk(ChunkSelectionMath.Bounds b,int color,double opacity,double pulse,boolean selected,boolean historical,double band,double fillScale) {
             if(opacity<=.005||quads>=MAX_QUADS)return;
             Vector4f[] corners=new Vector4f[8];

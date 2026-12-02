@@ -153,6 +153,7 @@ public final class DesktopBridge {
         snapshot.put("playerWaypointActive",ChunkFinderClient.PLAYERS.active(client)!=null);
         snapshot.put("litematica",dev.amethyst.finder.integration.LitematicaIntegration.state());
         snapshot.put("lightFinder",ChunkFinderClient.LIGHTS.state(client));
+        settings.put("caveHighlightMinY",c.caveHighlightMinY);settings.put("caveHighlightOpacity",c.caveHighlightOpacity);settings.put("caveHighlightFluids",c.caveHighlightFluids);settings.put("caveHighlightOutlines",c.caveHighlightOutlines);
         settings.put("lightFinderRange",c.lightFinderRange);settings.put("lightFinderLimit",c.lightFinderLimit);settings.put("lightFinderMaxY",c.lightFinderMaxY);settings.put("lightFinderMinLevel",c.lightFinderMinLevel);settings.put("lightFinderMode",c.lightFinderMode);settings.put("lightFinderTargets",c.lightFinderTargets);settings.put("lightFinderUnderground",c.lightFinderUnderground);settings.put("lightFinderHideNatural",c.lightFinderHideNatural);settings.put("lightFinderTracers",c.lightFinderTracers);settings.put("lightFinderChunks",c.lightFinderChunks);
         snapshot.put("resourceStatus",ChunkFinderClient.RESOURCES.status());
         snapshot.put("visualStatus",dev.amethyst.finder.ui.WorldOverlay.visualStatus());
@@ -218,8 +219,11 @@ public final class DesktopBridge {
             boolean elytraWarn=booleanSetting(data,"elytraWarnPlayers",c.elytraWarnPlayers);
             int nextLightRange=integerSetting(data,"lightFinderRange",c.lightFinderRange,16,256),nextLightLimit=integerSetting(data,"lightFinderLimit",c.lightFinderLimit,16,128),nextLightY=integerSetting(data,"lightFinderMaxY",c.lightFinderMaxY,-64,320),nextLightLevel=integerSetting(data,"lightFinderMinLevel",c.lightFinderMinLevel,1,15);
             boolean nextLightUnderground=booleanSetting(data,"lightFinderUnderground",c.lightFinderUnderground),nextLightNatural=booleanSetting(data,"lightFinderHideNatural",c.lightFinderHideNatural),nextLightTracers=booleanSetting(data,"lightFinderTracers",c.lightFinderTracers),nextLightChunks=booleanSetting(data,"lightFinderChunks",c.lightFinderChunks);
-            String nextLightMode=c.lightFinderMode;
-            if(data.has("lightFinderMode")){var v=data.get("lightFinderMode");if(!v.isJsonPrimitive()||!v.getAsJsonPrimitive().isString()||!java.util.Set.of("light","sources").contains(v.getAsString()))throw new IllegalArgumentException("Choose Light signals or Sources");nextLightMode=v.getAsString();}
+            int nextCaveMin=integerSetting(data,"caveHighlightMinY",c.caveHighlightMinY,-64,320),nextCaveOpacity=integerSetting(data,"caveHighlightOpacity",c.caveHighlightOpacity,3,40);
+            if(nextCaveMin>nextLightY)throw new IllegalArgumentException("Minimum Y must not exceed maximum Y");
+            boolean nextCaveFluids=booleanSetting(data,"caveHighlightFluids",c.caveHighlightFluids),nextCaveOutlines=booleanSetting(data,"caveHighlightOutlines",c.caveHighlightOutlines);
+            String nextLightMode="caves";
+            if(data.has("lightFinderMode")){var v=data.get("lightFinderMode");if(!v.isJsonPrimitive()||!v.getAsJsonPrimitive().isString()||!java.util.Set.of("caves").contains(v.getAsString()))throw new IllegalArgumentException("Choose Cave highlighting");nextLightMode="caves";}
             var nextLightTargets=dev.amethyst.finder.core.LightSourceType.sanitize(c.lightFinderTargets);
             if(data.has("lightFinderTargets")){
                 if(!data.get("lightFinderTargets").isJsonObject())throw new IllegalArgumentException("Choose light source types");
@@ -353,7 +357,7 @@ public final class DesktopBridge {
             c.streamerPieChart=nextStreamerPie;c.streamerWatermark=nextStreamerWatermark;c.moduleSounds=nextModuleSounds;
             c.resourceExposedOnly=nextExposed;c.asmrEnabled=nextAsmr;c.asmrProfile=nextAsmrProfile;c.asmrVolume=nextAsmrVolume;
             c.asmrKeyProfiles=nextKeyProfiles;inputSoundUpdate.apply(c);
-            c.lightFinderRange=nextLightRange;c.lightFinderLimit=nextLightLimit;c.lightFinderMaxY=nextLightY;c.lightFinderMinLevel=nextLightLevel;c.lightFinderMode=nextLightMode;c.lightFinderTargets=nextLightTargets;c.lightFinderUnderground=nextLightUnderground;c.lightFinderHideNatural=nextLightNatural;c.lightFinderTracers=nextLightTracers;c.lightFinderChunks=nextLightChunks;
+            c.caveHighlightMinY=nextCaveMin;c.caveHighlightOpacity=nextCaveOpacity;c.caveHighlightFluids=nextCaveFluids;c.caveHighlightOutlines=nextCaveOutlines;c.lightFinderRange=nextLightRange;c.lightFinderLimit=nextLightLimit;c.lightFinderMaxY=nextLightY;c.lightFinderMinLevel=nextLightLevel;c.lightFinderMode=nextLightMode;c.lightFinderTargets=nextLightTargets;c.lightFinderUnderground=nextLightUnderground;c.lightFinderHideNatural=nextLightNatural;c.lightFinderTracers=nextLightTracers;c.lightFinderChunks=nextLightChunks;
             c.resourceRange=nextResourceRange;c.resourceLimit=nextResourceLimit;
             if(nextResourceTargets!=null)c.selectMinerals(nextResourceTargets);
             if(data.has("botMinDamage"))c.botMinDamage=data.get("botMinDamage").getAsDouble();

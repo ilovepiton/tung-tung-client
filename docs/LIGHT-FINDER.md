@@ -1,11 +1,19 @@
-# Light Finder
+# Cave Highlighter (formerly Light Finder)
 
-Open Findings → Light Finder, enable it, and wait for checked chunks to increase. The same module appears in World Tools → Finder and supports a custom keybind.
+Open **World Tools → CAVES**, or the first **Cave Highlighter** card. Turn it on and wait for the checked-chunk counter to advance.
 
-**Light signals** combines known source blocks with a grid of illuminated cave-air samples from the server’s received block-light data. **Sources only** displays selected luminous blocks. Gold model fills mark known sources; source-unverified samples have their own labels and tracers.
+This feature highlights actual underground cave/tunnel spaces through terrain, including completely dark caves. It no longer searches for lanterns, torches or other light sources and has no brightness threshold.
 
-Controls: horizontal range 16–256 blocks, maximum Y −64–320, minimum block light 1–15, marker limit 16–128, underground filter, natural-light reduction, crosshair tracers, gold chunk outlines and 12 source groups. Defaults favor underground player-associated sources; glowstone and shroomlights start off.
+- **Range**: horizontal distance, 16–256 blocks. Only loaded chunks are scanned.
+- **Minimum / Maximum Y**: vertical scan bounds. The default covers the underground world height, not only below sea level.
+- **Opacity**: 3–40%, default 12%.
+- **Include water and lava caves**: includes received flooded cavity spaces.
+- **Outline cave volumes**: optional wire outlines, off by default for a cleaner view.
+- **Tracers**: optional lines to the nearest eight cave shapes, off by default.
+- **Keybind**: set a key using the gear or KEYBIND button.
 
-The scanner checks already loaded chunks and never requests terrain. It scans from the world floor to Maximum Y, with a timed per-tick budget, bounded chunk caches and sparse light samples. Markers are checked against current block/light data; disabling the module clears its displayed marks. The natural-light reduction checks nearby lava and common natural luminous blocks, so it is a heuristic rather than proof of a base. Server-hidden and unloaded data is unknown.
+Cavity runs are merged without filling solid blocks, so highlights follow cave geometry instead of full-height chunk columns. One connected cavern can use several highlight shapes. Up to 2,048 nearby merged shapes are drawn to bound rendering work; the page reports when this limit is reached.
 
-Original implementation in Tung Tung. No third-party executable or client code was downloaded or copied. Module discovery reference: https://github.com/beirdkhitaek-dot/chukl-Addon-official
+The scan checks actual received air/water/lava below the received surface. It cannot reveal cave data hidden or replaced by a server, or scan chunks outside the client's loaded area. This differs from **Auto Cave Detector**, which marks chunks with no detected caves.
+
+Existing Light Finder switches/keybinds retain their module ID. Upgrading replaces old light-source mode and migrates its settings to cave highlighting.
